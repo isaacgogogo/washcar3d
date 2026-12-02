@@ -1,0 +1,557 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B10000000000000000000002 /* CarWashGameApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000001 /* CarWashGameApp.swift */; };
+		B10000000000000000000005 /* District.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000004 /* District.swift */; };
+		B10000000000000000000008 /* GamePersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000007 /* GamePersistence.swift */; };
+		B1000000000000000000000A /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000009 /* Localization.swift */; };
+		B1000000000000000000000C /* ShopEconomy.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000B /* ShopEconomy.swift */; };
+		B1000000000000000000000E /* VehicleCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000D /* VehicleCatalog.swift */; };
+		B10000000000000000000010 /* WashStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000F /* WashStage.swift */; };
+		B10000000000000000000012 /* ASMRSoundEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* ASMRSoundEngine.swift */; };
+		B10000000000000000000015 /* CarMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000014 /* CarMotion.swift */; };
+		B10000000000000000000017 /* GarageEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000016 /* GarageEnvironment.swift */; };
+		B10000000000000000000019 /* StreetScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000018 /* StreetScene.swift */; };
+		B1000000000000000000001B /* ThumbnailStudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000001A /* ThumbnailStudio.swift */; };
+		B1000000000000000000001D /* ToolRig.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000001C /* ToolRig.swift */; };
+		B1000000000000000000001F /* WashMaskBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000001E /* WashMaskBuffer.swift */; };
+		B10000000000000000000021 /* WashSceneController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000020 /* WashSceneController.swift */; };
+		B10000000000000000000023 /* WashShader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000022 /* WashShader.swift */; };
+		B10000000000000000000025 /* GameViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000024 /* GameViewModel.swift */; };
+		B10000000000000000000028 /* CustomerBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000027 /* CustomerBannerView.swift */; };
+		B1000000000000000000002B /* DistrictMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000002A /* DistrictMapView.swift */; };
+		B1000000000000000000002D /* GameTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000002C /* GameTheme.swift */; };
+		B1000000000000000000002F /* GarageShopSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000002E /* GarageShopSheet.swift */; };
+		B10000000000000000000031 /* MainGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000030 /* MainGameView.swift */; };
+		B10000000000000000000033 /* ShopfrontKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000032 /* ShopfrontKit.swift */; };
+		B10000000000000000000035 /* StageClearOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000034 /* StageClearOverlay.swift */; };
+		B10000000000000000000037 /* StorefrontVisualView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000036 /* StorefrontVisualView.swift */; };
+		B10000000000000000000039 /* StreetHUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000038 /* StreetHUDView.swift */; };
+		B1000000000000000000003B /* ToolDockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000003A /* ToolDockView.swift */; };
+		B1000000000000000000003D /* VehicleAlbumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000003C /* VehicleAlbumView.swift */; };
+		B1000000000000000000003F /* CarWashGameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000003E /* CarWashGameTests.swift */; };
+		B20000000000000000000043 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000042 /* Assets.xcassets */; };
+		B20000000000000000000046 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000045 /* LaunchScreen.storyboard */; };
+		B20000000000000000000048 /* Models in Resources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000047 /* Models */; };
+		B2000000000000000000004A /* Sounds in Resources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000049 /* Sounds */; };
+		B3000000000000000000004D /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = V1000000000000000000004C /* InfoPlist.strings */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		PX000000000000000000005D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = PR0000000000000000000054 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = T10000000000000000000055;
+			remoteInfo = CarWashGame;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		F10000000000000000000001 /* CarWashGameApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarWashGameApp.swift; sourceTree = "<group>"; };
+		F10000000000000000000004 /* District.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = District.swift; sourceTree = "<group>"; };
+		F10000000000000000000007 /* GamePersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamePersistence.swift; sourceTree = "<group>"; };
+		F10000000000000000000009 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
+		F1000000000000000000000B /* ShopEconomy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopEconomy.swift; sourceTree = "<group>"; };
+		F1000000000000000000000D /* VehicleCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleCatalog.swift; sourceTree = "<group>"; };
+		F1000000000000000000000F /* WashStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WashStage.swift; sourceTree = "<group>"; };
+		F10000000000000000000011 /* ASMRSoundEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ASMRSoundEngine.swift; sourceTree = "<group>"; };
+		F10000000000000000000014 /* CarMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarMotion.swift; sourceTree = "<group>"; };
+		F10000000000000000000016 /* GarageEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarageEnvironment.swift; sourceTree = "<group>"; };
+		F10000000000000000000018 /* StreetScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreetScene.swift; sourceTree = "<group>"; };
+		F1000000000000000000001A /* ThumbnailStudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailStudio.swift; sourceTree = "<group>"; };
+		F1000000000000000000001C /* ToolRig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolRig.swift; sourceTree = "<group>"; };
+		F1000000000000000000001E /* WashMaskBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WashMaskBuffer.swift; sourceTree = "<group>"; };
+		F10000000000000000000020 /* WashSceneController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WashSceneController.swift; sourceTree = "<group>"; };
+		F10000000000000000000022 /* WashShader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WashShader.swift; sourceTree = "<group>"; };
+		F10000000000000000000024 /* GameViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewModel.swift; sourceTree = "<group>"; };
+		F10000000000000000000027 /* CustomerBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerBannerView.swift; sourceTree = "<group>"; };
+		F1000000000000000000002A /* DistrictMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistrictMapView.swift; sourceTree = "<group>"; };
+		F1000000000000000000002C /* GameTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameTheme.swift; sourceTree = "<group>"; };
+		F1000000000000000000002E /* GarageShopSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarageShopSheet.swift; sourceTree = "<group>"; };
+		F10000000000000000000030 /* MainGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainGameView.swift; sourceTree = "<group>"; };
+		F10000000000000000000032 /* ShopfrontKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopfrontKit.swift; sourceTree = "<group>"; };
+		F10000000000000000000034 /* StageClearOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageClearOverlay.swift; sourceTree = "<group>"; };
+		F10000000000000000000036 /* StorefrontVisualView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorefrontVisualView.swift; sourceTree = "<group>"; };
+		F10000000000000000000038 /* StreetHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreetHUDView.swift; sourceTree = "<group>"; };
+		F1000000000000000000003A /* ToolDockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolDockView.swift; sourceTree = "<group>"; };
+		F1000000000000000000003C /* VehicleAlbumView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleAlbumView.swift; sourceTree = "<group>"; };
+		F1000000000000000000003E /* CarWashGameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarWashGameTests.swift; sourceTree = "<group>"; };
+		F20000000000000000000041 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F20000000000000000000042 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F20000000000000000000045 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		F20000000000000000000047 /* Models */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Models; sourceTree = "<group>"; };
+		F20000000000000000000049 /* Sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Sounds; sourceTree = "<group>"; };
+		F3000000000000000000004B /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		P1000000000000000000004E /* CarWashGame.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CarWashGame.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		P1000000000000000000004F /* CarWashGameTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CarWashGameTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		FR10000000000000000000058 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FR2000000000000000000005B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G00000000000000000000050 = {
+			isa = PBXGroup;
+			children = (
+				G00000000000000000000052 /* CarWashGame */,
+				G00000000000000000000053 /* CarWashGameTests */,
+				G00000000000000000000051 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G00000000000000000000051 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				P1000000000000000000004E /* CarWashGame.app */,
+				P1000000000000000000004F /* CarWashGameTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000052 /* CarWashGame */ = {
+			isa = PBXGroup;
+			children = (
+				G10000000000000000000003 /* App */,
+				G10000000000000000000006 /* Models */,
+				G10000000000000000000013 /* Engine */,
+				G10000000000000000000026 /* ViewModels */,
+				G10000000000000000000029 /* Views */,
+				G10000000000000000000044 /* Resources */,
+			);
+			path = CarWashGame;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000053 /* CarWashGameTests */ = {
+			isa = PBXGroup;
+			children = (
+				F1000000000000000000003E /* CarWashGameTests.swift */,
+			);
+			path = CarWashGameTests;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000003 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000001 /* CarWashGameApp.swift */,
+				F20000000000000000000041 /* Info.plist */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000006 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000004 /* District.swift */,
+				F10000000000000000000007 /* GamePersistence.swift */,
+				F10000000000000000000009 /* Localization.swift */,
+				F1000000000000000000000B /* ShopEconomy.swift */,
+				F1000000000000000000000D /* VehicleCatalog.swift */,
+				F1000000000000000000000F /* WashStage.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000013 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000011 /* ASMRSoundEngine.swift */,
+				F10000000000000000000014 /* CarMotion.swift */,
+				F10000000000000000000016 /* GarageEnvironment.swift */,
+				F10000000000000000000018 /* StreetScene.swift */,
+				F1000000000000000000001A /* ThumbnailStudio.swift */,
+				F1000000000000000000001C /* ToolRig.swift */,
+				F1000000000000000000001E /* WashMaskBuffer.swift */,
+				F10000000000000000000020 /* WashSceneController.swift */,
+				F10000000000000000000022 /* WashShader.swift */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000026 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000024 /* GameViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000029 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000027 /* CustomerBannerView.swift */,
+				F1000000000000000000002A /* DistrictMapView.swift */,
+				F1000000000000000000002C /* GameTheme.swift */,
+				F1000000000000000000002E /* GarageShopSheet.swift */,
+				F10000000000000000000030 /* MainGameView.swift */,
+				F10000000000000000000032 /* ShopfrontKit.swift */,
+				F10000000000000000000034 /* StageClearOverlay.swift */,
+				F10000000000000000000036 /* StorefrontVisualView.swift */,
+				F10000000000000000000038 /* StreetHUDView.swift */,
+				F1000000000000000000003A /* ToolDockView.swift */,
+				F1000000000000000000003C /* VehicleAlbumView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000044 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				F20000000000000000000042 /* Assets.xcassets */,
+				F20000000000000000000045 /* LaunchScreen.storyboard */,
+				F20000000000000000000047 /* Models */,
+				F20000000000000000000049 /* Sounds */,
+				V1000000000000000000004C /* InfoPlist.strings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T10000000000000000000055 /* CarWashGame */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CL0000000000000000000064 /* Build configuration list for PBXNativeTarget "CarWashGame" */;
+			buildPhases = (
+				S10000000000000000000057 /* Sources */,
+				FR10000000000000000000058 /* Frameworks */,
+				R10000000000000000000059 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CarWashGame;
+			productName = CarWashGame;
+			productReference = P1000000000000000000004E /* CarWashGame.app */;
+			productType = "com.apple.product-type.application";
+		};
+		T20000000000000000000056 /* CarWashGameTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CL0000000000000000000067 /* Build configuration list for PBXNativeTarget "CarWashGameTests" */;
+			buildPhases = (
+				S2000000000000000000005A /* Sources */,
+				FR2000000000000000000005B /* Frameworks */,
+				R2000000000000000000005C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				TD000000000000000000005E /* PBXTargetDependency */,
+			);
+			name = CarWashGameTests;
+			productName = CarWashGameTests;
+			productReference = P1000000000000000000004F /* CarWashGameTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		PR0000000000000000000054 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					T10000000000000000000055 = {
+						CreatedOnToolsVersion = 15.4;
+					};
+					T20000000000000000000056 = {
+						CreatedOnToolsVersion = 15.4;
+						TestTargetID = T10000000000000000000055;
+					};
+				};
+			};
+			buildConfigurationList = CL0000000000000000000061 /* Build configuration list for PBXProject "CarWashGame" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ja;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ja,
+				Base,
+			);
+			mainGroup = G00000000000000000000050;
+			productRefGroup = G00000000000000000000051 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T10000000000000000000055 /* CarWashGame */,
+				T20000000000000000000056 /* CarWashGameTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		R10000000000000000000059 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B20000000000000000000043 /* Assets.xcassets in Resources */,
+				B20000000000000000000046 /* LaunchScreen.storyboard in Resources */,
+				B20000000000000000000048 /* Models in Resources */,
+				B2000000000000000000004A /* Sounds in Resources */,
+				B3000000000000000000004D /* InfoPlist.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		R2000000000000000000005C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		S10000000000000000000057 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000000000002 /* CarWashGameApp.swift in Sources */,
+				B10000000000000000000005 /* District.swift in Sources */,
+				B10000000000000000000008 /* GamePersistence.swift in Sources */,
+				B1000000000000000000000A /* Localization.swift in Sources */,
+				B1000000000000000000000C /* ShopEconomy.swift in Sources */,
+				B1000000000000000000000E /* VehicleCatalog.swift in Sources */,
+				B10000000000000000000010 /* WashStage.swift in Sources */,
+				B10000000000000000000012 /* ASMRSoundEngine.swift in Sources */,
+				B10000000000000000000015 /* CarMotion.swift in Sources */,
+				B10000000000000000000017 /* GarageEnvironment.swift in Sources */,
+				B10000000000000000000019 /* StreetScene.swift in Sources */,
+				B1000000000000000000001B /* ThumbnailStudio.swift in Sources */,
+				B1000000000000000000001D /* ToolRig.swift in Sources */,
+				B1000000000000000000001F /* WashMaskBuffer.swift in Sources */,
+				B10000000000000000000021 /* WashSceneController.swift in Sources */,
+				B10000000000000000000023 /* WashShader.swift in Sources */,
+				B10000000000000000000025 /* GameViewModel.swift in Sources */,
+				B10000000000000000000028 /* CustomerBannerView.swift in Sources */,
+				B1000000000000000000002B /* DistrictMapView.swift in Sources */,
+				B1000000000000000000002D /* GameTheme.swift in Sources */,
+				B1000000000000000000002F /* GarageShopSheet.swift in Sources */,
+				B10000000000000000000031 /* MainGameView.swift in Sources */,
+				B10000000000000000000033 /* ShopfrontKit.swift in Sources */,
+				B10000000000000000000035 /* StageClearOverlay.swift in Sources */,
+				B10000000000000000000037 /* StorefrontVisualView.swift in Sources */,
+				B10000000000000000000039 /* StreetHUDView.swift in Sources */,
+				B1000000000000000000003B /* ToolDockView.swift in Sources */,
+				B1000000000000000000003D /* VehicleAlbumView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		S2000000000000000000005A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1000000000000000000003F /* CarWashGameTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		TD000000000000000000005E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = T10000000000000000000055 /* CarWashGame */;
+			targetProxy = PX000000000000000000005D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		V1000000000000000000004C /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				F3000000000000000000004B /* ja */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		C0000000000000000000005F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		C00000000000000000000060 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		C10000000000000000000062 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2B34ABV9RT;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CarWashGame/App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.isaac.carwash3d;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C10000000000000000000063 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2B34ABV9RT;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CarWashGame/App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.isaac.carwash3d;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C20000000000000000000065 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pikawash.carwash3d.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CarWashGame.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CarWashGame";
+			};
+			name = Debug;
+		};
+		C20000000000000000000066 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pikawash.carwash3d.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CarWashGame.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CarWashGame";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CL0000000000000000000061 /* Build configuration list for PBXProject "CarWashGame" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0000000000000000000005F /* Debug */,
+				C00000000000000000000060 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CL0000000000000000000064 /* Build configuration list for PBXNativeTarget "CarWashGame" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C10000000000000000000062 /* Debug */,
+				C10000000000000000000063 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CL0000000000000000000067 /* Build configuration list for PBXNativeTarget "CarWashGameTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C20000000000000000000065 /* Debug */,
+				C20000000000000000000066 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = PR0000000000000000000054 /* Project object */;
+}

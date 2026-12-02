@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 洗車アプリ — 10車種モデル検視＆洗車テスト</title>
+  <style>
+    :root {
+      --bg: #0e131b;
+      --panel: #161d28;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #eef2f7;
+      --muted: #93a1b5;
+      --accent: #14b8a6;
+      --accent-fg: #042f2e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans", sans-serif;
+      font-size: 13px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: rgba(255,255,255,0.10); }
+    .btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .main {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+    aside {
+      width: 245px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .car-item {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .car-item:hover { background: rgba(255,255,255,0.08); }
+    .car-item.active {
+      background: rgba(20, 184, 166, 0.16);
+      border-color: var(--accent);
+    }
+    .car-item .jp { font-size: 13px; font-weight: 600; display: block; }
+    .car-item .meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-top: 2px; }
+    .viewport {
+      flex: 1;
+      position: relative;
+      min-width: 0;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+    .hud {
+      position: absolute;
+      background: rgba(16, 22, 31, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .hud-tl { top: 12px; left: 12px; }
+    .hud-tr { top: 12px; right: 12px; }
+    .hud-bl { bottom: 12px; left: 12px; color: var(--muted); pointer-events: none; }
+    .hud-br { bottom: 12px; right: 12px; font-family: ui-monospace, monospace; pointer-events: none; }
+    label.color-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 2px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: rgba(255,255,255,0.03);
+    }
+    input[type="color"] {
+      width: 20px;
+      height: 20px;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <strong style="font-size:14px; margin-right:6px;">🚗 10車種 3D 展示 &amp; 洗車ラボ</strong>
+      <button data-mode="clean" class="btn mode-btn active">洁净</button>
+      <button data-mode="dirty" class="btn mode-btn">泥污</button>
+      <button data-mode="foam" class="btn mode-btn">泡沫</button>
+      <button data-mode="scrub" class="btn mode-btn">🚿 动手试洗</button>
+    </div>
+
+    <div class="row">
+      <label class="color-wrap" title="自由调节车身主漆颜色">
+        车身色
+        <input id="bodyPicker" type="color" value="#33b8ab" />
+      </label>
+      <label class="color-wrap" title="自由调节车顶/副色">
+        副色/顶
+        <input id="secPicker" type="color" value="#f2f2eb" />
+      </label>
+      <button id="resetColors" class="btn">原厂配色</button>
+      <select id="partFilter" class="btn" title="检查部件与玻璃分离度">
+        <option value="all">显示：全部部件</option>
+        <option value="highlight_glass">高亮：只突出车窗玻璃</option>
+        <option value="only_glass">隔离：仅显示玻璃</option>
+        <option value="only_paint">隔离：仅显示喷漆车身</option>
+        <option value="only_wheels">隔离：仅显示车轮与刹车</option>
+      </select>
+      <button id="wireBtn" class="btn">线框</button>
+      <button id="spinBtn" class="btn active">旋转</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside id="carList"></aside>
+    <div class="viewport">
+      <canvas id="glCanvas"></canvas>
+
+      <div id="brushBar" class="hud hud-tl" style="display:none;">
+        <button id="toolFoam" class="btn">🫧 打泡沫</button>
+        <button id="toolWater" class="btn active">💧 高压冲水</button>
+      </div>
+
+      <div class="hud hud-tr">
+        <button data-view="hero" class="btn view-btn active">3/4</button>
+        <button data-view="front" class="btn view-btn">前</button>
+        <button data-view="side" class="btn view-btn">侧</button>
+        <button data-view="rear" class="btn view-btn">后</button>
+        <button data-view="rear_close" class="btn view-btn">后窗特写</button>
+      </div>
+
+      <div id="hintText" class="hud hud-bl">左键拖动旋转 · 滚轮缩放</div>
+      <div class="hud hud-br">
+        <span id="carStats"></span>
+        <span id="cleanReadout" style="color:#5eead4; font-weight:700;">100% 洁净</span>
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+import { generateAllVehicles } from '../src/vehicles.js';
+
+const fleet = generateAllVehicles();
+
+// Math helpers (full X->Y->Z Euler matching export-all.mjs)
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const mat4Identity = () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+function mat4Perspective(fov, aspect, near, far) {
+  const f = 1 / Math.tan(fov * 0.5), nf = 1 / (near - far);
+  return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+}
+function mat4LookAt(eye, center, up) {
+  let zx = eye[0]-center[0], zy = eye[1]-center[1], zz = eye[2]-center[2];
+  const zl = Math.hypot(zx, zy, zz) || 1; zx/=zl; zy/=zl; zz/=zl;
+  let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+  const xl = Math.hypot(xx, xy, xz) || 1; xx/=xl; xy/=xl; xz/=xl;
+  const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+  return new Float32Array([
+    xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0,
+    -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
+  ]);
+}
+function mat4FromTR(t, r) {
+  const cx = Math.cos(r[0]), sx = Math.sin(r[0]);
+  const cy = Math.cos(r[1]), sy = Math.sin(r[1]);
+  const cz = Math.cos(r[2]), sz = Math.sin(r[2]);
+  // M = T * Rz * Ry * Rx
+  return new Float32Array([
+    cy * cz,                          cy * sz,                         -sy,      0,
+    sx * sy * cz - cx * sz,           sx * sy * sz + cx * cz,          sx * cy,  0,
+    cx * sy * cz + sx * sz,           cx * sy * sz - sx * cz,          cx * cy,  0,
+    t[0],                             t[1],                            t[2],     1,
+  ]);
+}
+function mat4Mul(a, b) {
+  const o = new Float32Array(16);
+  for (let i = 0; i < 4; i++) {
+    for (let j = 0; j < 4; j++) {
+      o[j*4+i] = a[i]*b[j*4] + a[4+i]*b[j*4+1] + a[8+i]*b[j*4+2] + a[12+i]*b[j*4+3];
+    }
+  }
+  return o;
+}
+function rgbToHex([r, g, b]) {
+  const h = (v) => clamp(Math.round(v * 255), 0, 255).toString(16).padStart(2, '0');
+  return `#${h(r)}${h(g)}${h(b)}`;
+}
+function hexToRgb(hex) {
+  return [
+    parseInt(hex.slice(1, 3), 16) / 255,
+    parseInt(hex.slice(3, 5), 16) / 255,
+    parseInt(hex.slice(5, 7), 16) / 255,
+  ];
+}
+
+// WebGL2 Setup
+const canvas = document.getElementById('glCanvas');
+const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+if (!gl) throw new Error('WebGL2 unavailable');
+
+const CAR_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+layout(location=2) in vec2 aUV;
+uniform mat4 uMVP;
+uniform mat4 uModel;
+out vec3 vWorldPos;
+out vec3 vNormal;
+out vec2 vUV;
+void main() {
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vWorldPos = wp.xyz;
+  vNormal = mat3(uModel) * aNorm;
+  vUV = aUV;
+  gl_Position = uMVP * vec4(aPos, 1.0);
+}`;
+
+const CAR_FS = `#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in vec3 vNormal;
+in vec2 vUV;
+uniform vec3 uCamPos;
+uniform vec4 uBaseColor;
+uniform vec3 uEmissive;
+uniform float uMetallic;
+uniform float uRoughness;
+uniform float uWashable;
+uniform float uWireframe;
+uniform float uDimFactor;
+uniform sampler2D uMaskTex;
+out vec4 fragColor;
+
+float hash31(vec3 p) {
+  p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+  p += dot(p, p.yxz + 33.33);
+  return fract((p.x + p.y) * p.z);
+}
+
+void main() {
+  if (uWireframe > 0.5) {
+    fragColor = vec4(0.18, 0.85, 0.78, 1.0);
+    return;
+  }
+  vec3 N = normalize(vNormal);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  vec3 R = reflect(-V, N);
+
+  vec3 mask = uWashable > 0.5 ? texture(uMaskTex, vUV).rgb : vec3(0.0);
+  float dirt = clamp(mask.r, 0.0, 1.0);
+  float foam = clamp(mask.g, 0.0, 1.0);
+  float wet  = clamp(mask.b, 0.0, 1.0);
+
+  vec3 base = uBaseColor.rgb;
+  float metallic = uMetallic;
+  float rough = mix(uRoughness, max(0.04, uRoughness * 0.55), wet);
+
+  if (dirt > 0.01) {
+    float grain = hash31(floor(vWorldPos * 46.0));
+    vec3 mudCol = mix(vec3(0.24, 0.17, 0.10), vec3(0.40, 0.29, 0.17), grain);
+    base = mix(base, mudCol, dirt * 0.90);
+    metallic = mix(metallic, 0.0, dirt);
+    rough = mix(rough, 0.94, dirt);
+  }
+  if (foam > 0.01) {
+    vec3 warp = vec3(sin(vWorldPos.y * 9.3 + vWorldPos.z * 7.1), sin(vWorldPos.z * 8.7 + vWorldPos.x * 6.5), sin(vWorldPos.x * 9.1 + vWorldPos.y * 7.7)) * 0.32;
+    vec3 cell = vWorldPos * 26.0 + warp;
+    vec3 cid = floor(cell);
+    vec3 fpos = fract(cell) - 0.5;
+    float rnd = hash31(cid);
+    vec3 jitter = vec3(rnd - 0.5, fract(rnd * 17.3) - 0.5, fract(rnd * 31.7) - 0.5) * 0.55;
+    float bDist = length(fpos - jitter);
+    float rad = 0.24 + 0.30 * fract(rnd * 11.1);
+    float bubble = smoothstep(rad + 0.14, rad * 0.35, bDist) * (0.55 + 0.45 * rnd);
+    float foamClump = clamp(foam * (0.58 + 0.50 * bubble), 0.0, 0.94);
+    if (uRoughness > 0.72) foamClump *= 0.62;
+    vec3 foamCol = mix(vec3(0.84, 0.91, 0.97), vec3(1.0, 1.0, 1.0), bubble);
+    base = mix(base, foamCol, foamClump);
+    metallic = mix(metallic, 0.0, foamClump);
+    rough = mix(rough, 0.34, foamClump);
+  }
+
+  vec3 L1 = normalize(vec3(0.55, 0.85, 0.55));
+  vec3 L2 = normalize(vec3(-0.7, 0.45, -0.5));
+  float ndl1 = max(dot(N, L1), 0.0);
+  float ndl2 = max(dot(N, L2), 0.0);
+
+  vec3 H1 = normalize(L1 + V);
+  float shininess = mix(180.0, 6.0, rough * rough);
+  float spec1 = pow(max(dot(N, H1), 0.0), shininess) * (1.0 - rough * 0.75);
+
+  vec3 skyCol = mix(vec3(0.55, 0.62, 0.70), vec3(0.95, 0.97, 1.0), smoothstep(-0.1, 0.45, R.y));
+  vec3 gndCol = vec3(0.15, 0.17, 0.21);
+  vec3 envRefl = R.y >= 0.0 ? skyCol : mix(gndCol, skyCol, 0.15);
+  float strip = smoothstep(0.82, 0.94, dot(R, normalize(vec3(0.25, 0.92, 0.28))));
+  float strip2 = smoothstep(0.85, 0.96, dot(R, normalize(vec3(-0.6, 0.6, -0.45))));
+  envRefl += vec3(0.65) * strip + vec3(0.35, 0.42, 0.5) * strip2;
+
+  float groundAO = smoothstep(-0.05, 0.42, vWorldPos.y);
+  vec3 hemi = mix(vec3(0.20, 0.22, 0.26), vec3(0.68, 0.73, 0.80), N.y * 0.5 + 0.5);
+  float fresnel = mix(0.04, 0.88, metallic) + (1.0 - mix(0.04, 0.88, metallic)) * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+  vec3 diffuse = base * (1.0 - metallic * 0.75) * (hemi * 0.62 * (0.45 + 0.55 * groundAO) + ndl1 * 0.88 + ndl2 * 0.34);
+  vec3 specCol = mix(vec3(1.0), base, metallic);
+  vec3 reflection = envRefl * fresnel * (1.0 - rough * 0.88) + specCol * spec1 * 0.95;
+
+  vec3 col = diffuse + reflection + uEmissive * (1.0 - dirt * 0.85);
+  col = col / (col + vec3(0.62));
+  col = pow(col, vec3(1.0 / 2.05));
+  col *= uDimFactor;
+  fragColor = vec4(col, uBaseColor.a);
+}`;
+
+const PICK_FS = `#version 300 es
+precision highp float;
+in vec2 vUV;
+uniform float uWashable;
+out vec4 fragColor;
+void main() { fragColor = vec4(vUV.x, vUV.y, uWashable, 1.0); }`;
+
+const FLOOR_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+uniform mat4 uVP;
+out vec3 vPos;
+void main() { vPos = aPos; gl_Position = uVP * vec4(aPos, 1.0); }`;
+
+const FLOOR_FS = `#version 300 es
+precision highp float;
+in vec3 vPos;
+uniform float uFootZ;
+uniform float uFootX;
+out vec4 fragColor;
+void main() {
+  float dist = length(vPos.xz);
+  vec2 dBox = abs(vPos.xz) - vec2(uFootX, uFootZ);
+  float boxSDF = length(max(dBox, 0.0)) + min(max(dBox.x, dBox.y), 0.0);
+  float shadow = 1.0 - smoothstep(-0.22, 0.52, boxSDF);
+  float ring = smoothstep(0.025, 0.0, abs(dist - (uFootZ + 0.95))) * 0.42;
+  float fade = 1.0 - smoothstep(uFootZ + 0.5, uFootZ + 2.8, dist);
+  vec3 col = mix(vec3(0.11, 0.14, 0.19), vec3(0.02, 0.03, 0.045), shadow * 0.90);
+  col = mix(col, vec3(0.24, 0.30, 0.38), ring);
+  fragColor = vec4(col, fade * (0.45 + shadow * 0.55 + ring));
+}`;
+
+function compileShader(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+function createProg(vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+
+const carProg = createProg(CAR_VS, CAR_FS);
+const pickProg = createProg(CAR_VS, PICK_FS);
+const floorProg = createProg(FLOOR_VS, FLOOR_FS);
+
+const floorVAO = gl.createVertexArray();
+gl.bindVertexArray(floorVAO);
+const floorBuf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, floorBuf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-7,0,-7, 7,0,-7, 7,0,7, -7,0,-7, 7,0,7, -7,0,7]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);
+gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+gl.bindVertexArray(null);
+
+// Wash Mask + Pick FBO
+const MASK_SIZE = 512;
+const maskCanvas = document.createElement('canvas');
+maskCanvas.width = MASK_SIZE; maskCanvas.height = MASK_SIZE;
+const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+const maskTex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, maskTex);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+const PICK_W = 256, PICK_H = 256;
+const pickFBO = gl.createFramebuffer(), pickTex = gl.createTexture(), pickDepth = gl.createRenderbuffer();
+gl.bindTexture(gl.TEXTURE_2D, pickTex);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, PICK_W, PICK_H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+gl.bindRenderbuffer(gl.RENDERBUFFER, pickDepth);
+gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, PICK_W, PICK_H);
+gl.bindFramebuffer(gl.FRAMEBUFFER, pickFBO);
+gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pickTex, 0);
+gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, pickDepth);
+gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+function seedMud(ctx) {
+  ctx.fillStyle = 'rgb(40, 0, 0)'; ctx.fillRect(0, 0, MASK_SIZE, MASK_SIZE);
+  let seed = 1337; const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 240; i++) {
+    const x = rand() * MASK_SIZE, y = (0.04 + Math.pow(rand(), 1.4) * 0.25) * MASK_SIZE, r = 6 + rand() * 24;
+    const g = ctx.createRadialGradient(x, y, 1, x, y, r);
+    g.addColorStop(0, `rgba(255,0,0,${0.55 + rand() * 0.4})`); g.addColorStop(1, 'rgba(255,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  for (let i = 0; i < 220; i++) {
+    const x = (0.05 + rand() * 0.9) * MASK_SIZE, y = (0.28 + rand() * 0.68) * MASK_SIZE, r = 4 + rand() * 16;
+    const g = ctx.createRadialGradient(x, y, 1, x, y, r);
+    g.addColorStop(0, `rgba(235,0,0,${0.38 + rand() * 0.45})`); g.addColorStop(1, 'rgba(235,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+}
+function seedFoam(ctx) {
+  seedMud(ctx);
+  let seed = 9001; const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 280; i++) {
+    const x = rand() * MASK_SIZE, y = rand() * MASK_SIZE, r = 12 + rand() * 34;
+    const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+    g.addColorStop(0, 'rgba(0,245,220,0.85)'); g.addColorStop(1, 'rgba(0,245,220,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+const state = {
+  activeIdx: 0,
+  gpuParts: [],
+  materials: null,
+  bodyOverride: null,
+  secOverride: null,
+  partFilter: 'all',
+  mode: 'clean',
+  tool: 'water',
+  wireframe: false,
+  autoSpin: true,
+  yaw: 0.64,
+  pitch: 0.24,
+  dist: 5.2,
+  targetY: 0.85,
+  footX: 0.8,
+  footZ: 1.6,
+  pickDirty: true,
+  maskDirty: true,
+};
+
+function clearGpuParts() {
+  for (const gp of state.gpuParts) {
+    gl.deleteVertexArray(gp.vao);
+    for (const b of gp.buffers) gl.deleteBuffer(b);
+  }
+  state.gpuParts = [];
+}
+
+function loadVehicle(index) {
+  clearGpuParts();
+  state.activeIdx = index;
+  const entry = fleet[index];
+  const m = entry.model;
+  state.materials = m.materials;
+  state.bodyOverride = null;
+  state.secOverride = null;
+
+  document.getElementById('bodyPicker').value = rgbToHex(m.materials.body_paint.baseColor);
+  document.getElementById('secPicker').value = rgbToHex(m.materials.secondary_paint.baseColor);
+
+  let minZ = Infinity, maxZ = -Infinity, maxX = 0, maxY = 0;
+  state.gpuParts = m.parts.map((part) => {
+    const [tx, ty, tz] = part.translation;
+    for (let i = 0; i < part.positions.length; i += 3) {
+      maxX = Math.max(maxX, Math.abs(part.positions[i] + tx));
+      maxY = Math.max(maxY, part.positions[i + 1] + ty);
+      minZ = Math.min(minZ, part.positions[i + 2] + tz);
+      maxZ = Math.max(maxZ, part.positions[i + 2] + tz);
+    }
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const buffers = [];
+    const mkBuf = (target, data, attr, size) => {
+      const b = gl.createBuffer(); buffers.push(b);
+      gl.bindBuffer(target, b); gl.bufferData(target, data, gl.STATIC_DRAW);
+      if (attr >= 0) { gl.enableVertexAttribArray(attr); gl.vertexAttribPointer(attr, size, gl.FLOAT, false, 0, 0); }
+      return b;
+    };
+    mkBuf(gl.ARRAY_BUFFER, part.positions, 0, 3);
+    mkBuf(gl.ARRAY_BUFFER, part.normals, 1, 3);
+    mkBuf(gl.ARRAY_BUFFER, part.uvs, 2, 2);
+    const idxB = mkBuf(gl.ELEMENT_ARRAY_BUFFER, part.indices, -1, 0);
+
+    const wireArr = new Uint32Array(part.indices.length * 2);
+    for (let i = 0; i < part.indices.length; i += 3) {
+      const a = part.indices[i], b = part.indices[i + 1], c = part.indices[i + 2], k = i * 2;
+      wireArr[k]=a; wireArr[k+1]=b; wireArr[k+2]=b; wireArr[k+3]=c; wireArr[k+4]=c; wireArr[k+5]=a;
+    }
+    const wireB = mkBuf(gl.ELEMENT_ARRAY_BUFFER, wireArr, -1, 0);
+    gl.bindVertexArray(null);
+    return { ...part, vao, idxB, wireB, buffers, idxCount: part.indices.length, wireCount: wireArr.length, modelMat: mat4FromTR(part.translation, part.rotation) };
+  });
+
+  const halfLen = (maxZ - minZ) * 0.5;
+  state.footX = maxX * 0.85;
+  state.footZ = halfLen * 0.92;
+  state.targetY = maxY * 0.45;
+  state.baseDist = Math.max(4.6, halfLen * 2.55, maxY * 2.65);
+  state.dist = state.baseDist;
+  state.pickDirty = true;
+
+  document.getElementById('carStats').textContent = `${m.jpName} · ${m.stats.partCount}部件 · ${m.stats.triangles.toLocaleString()}面`;
+  document.querySelectorAll('.car-item').forEach((el, idx) => el.classList.toggle('active', idx === index));
+  setMode(state.mode);
+}
+
+// Build Left Fleet List
+const listEl = document.getElementById('carList');
+fleet.forEach((entry, idx) => {
+  const btn = document.createElement('button');
+  btn.className = 'car-item';
+  btn.innerHTML = `<span class="jp">${String(idx + 1).padStart(2, '0')}. ${entry.jp}</span><span class="meta"><span>${entry.name}</span><span>${entry.model.stats.triangles.toLocaleString()}△</span></span>`;
+  btn.addEventListener('click', () => loadVehicle(idx));
+  listEl.appendChild(btn);
+});
+
+function uploadMask() {
+  gl.bindTexture(gl.TEXTURE_2D, maskTex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 0);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, maskCanvas);
+  state.maskDirty = false;
+  const el = document.getElementById('cleanReadout');
+  if (state.mode === 'clean') { el.textContent = '100% 洁净'; return; }
+  const data = maskCtx.getImageData(0, 0, MASK_SIZE, MASK_SIZE).data;
+  let sum = 0, n = 0;
+  for (let i = 0; i < data.length; i += 64) { sum += data[i]/255 + (data[i+1]/255)*0.45; n++; }
+  el.textContent = `${clamp(Math.round((1 - (sum/(n||1)) * 1.45) * 100), 12, 100)}% 洁净`;
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+  const brushBar = document.getElementById('brushBar');
+  const hint = document.getElementById('hintText');
+  if (mode === 'clean') {
+    maskCtx.fillStyle = 'rgb(0,0,60)'; maskCtx.fillRect(0, 0, MASK_SIZE, MASK_SIZE);
+    brushBar.style.display = 'none'; hint.textContent = '左键拖动旋转 · 滚轮缩放'; canvas.style.cursor = 'grab';
+  } else if (mode === 'dirty') {
+    seedMud(maskCtx); brushBar.style.display = 'none'; hint.textContent = '左键拖动旋转 · 滚轮缩放'; canvas.style.cursor = 'grab';
+  } else if (mode === 'foam') {
+    seedFoam(maskCtx); brushBar.style.display = 'none'; hint.textContent = '左键拖动旋转 · 滚轮缩放'; canvas.style.cursor = 'grab';
+  } else if (mode === 'scrub') {
+    seedMud(maskCtx); state.autoSpin = false; document.getElementById('spinBtn').classList.remove('active');
+    brushBar.style.display = 'flex'; hint.textContent = '左键拖动车身擦洗 · 右键旋转视角'; canvas.style.cursor = 'crosshair';
+  }
+  uploadMask();
+}
+
+document.querySelectorAll('.mode-btn').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.getElementById('toolFoam').addEventListener('click', () => {
+  state.tool = 'foam';
+  document.getElementById('toolFoam').classList.add('active');
+  document.getElementById('toolWater').classList.remove('active');
+});
+document.getElementById('toolWater').addEventListener('click', () => {
+  state.tool = 'water';
+  document.getElementById('toolWater').classList.add('active');
+  document.getElementById('toolFoam').classList.remove('active');
+});
+document.getElementById('bodyPicker').addEventListener('input', (e) => { state.bodyOverride = hexToRgb(e.target.value); });
+document.getElementById('secPicker').addEventListener('input', (e) => { state.secOverride = hexToRgb(e.target.value); });
+document.getElementById('resetColors').addEventListener('click', () => {
+  state.bodyOverride = null; state.secOverride = null;
+  document.getElementById('bodyPicker').value = rgbToHex(state.materials.body_paint.baseColor);
+  document.getElementById('secPicker').value = rgbToHex(state.materials.secondary_paint.baseColor);
+});
+document.getElementById('partFilter').addEventListener('change', (e) => { state.partFilter = e.target.value; });
+document.getElementById('wireBtn').addEventListener('click', (e) => { state.wireframe = !state.wireframe; e.target.classList.toggle('active', state.wireframe); });
+document.getElementById('spinBtn').addEventListener('click', (e) => { state.autoSpin = !state.autoSpin; e.target.classList.toggle('active', state.autoSpin); });
+
+document.querySelectorAll('.view-btn').forEach((b) => {
+  b.addEventListener('click', () => {
+    const bd = state.baseDist || 5.2;
+    const views = {
+      hero:       { yaw: 0.64, pitch: 0.24, dist: bd },
+      front:      { yaw: 0.0,  pitch: 0.16, dist: bd * 0.95 },
+      side:       { yaw: 1.57, pitch: 0.14, dist: bd },
+      rear:       { yaw: 2.84, pitch: 0.24, dist: bd * 0.96 },
+      rear_close: { yaw: 3.04, pitch: 0.28, dist: bd * 0.62 },
+    };
+    const v = views[b.dataset.view];
+    state.yaw = v.yaw; state.pitch = v.pitch; state.dist = v.dist;
+    state.autoSpin = false; state.pickDirty = true;
+    document.getElementById('spinBtn').classList.remove('active');
+    document.querySelectorAll('.view-btn').forEach((x) => x.classList.toggle('active', x === b));
+  });
+});
+
+let dragMode = null, lastX = 0, lastY = 0;
+function computeCamera(aspect) {
+  const target = [0, state.targetY, 0];
+  const eye = [
+    target[0] + Math.sin(state.yaw) * Math.cos(state.pitch) * state.dist,
+    target[1] + Math.sin(state.pitch) * state.dist,
+    target[2] + Math.cos(state.yaw) * Math.cos(state.pitch) * state.dist,
+  ];
+  return { eye, vp: mat4Mul(mat4Perspective(0.58, aspect || 1.5, 0.1, 60.0), mat4LookAt(eye, target, [0, 1, 0])) };
+}
+function renderPick(vp) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, pickFBO);
+  gl.viewport(0, 0, PICK_W, PICK_H);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND);
+  gl.useProgram(pickProg);
+  const uMVP = gl.getUniformLocation(pickProg, 'uMVP'), uModel = gl.getUniformLocation(pickProg, 'uModel'), uWash = gl.getUniformLocation(pickProg, 'uWashable');
+  for (const part of state.gpuParts) {
+    gl.uniformMatrix4fv(uMVP, false, mat4Mul(vp, part.modelMat));
+    gl.uniformMatrix4fv(uModel, false, part.modelMat);
+    gl.uniform1f(uWash, state.materials[part.material].washable ? 1.0 : 0.0);
+    gl.bindVertexArray(part.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, part.idxB);
+    gl.drawElements(gl.TRIANGLES, part.idxCount, gl.UNSIGNED_INT, 0);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  state.pickDirty = false;
+}
+function scrubAt(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const nx = clamp((clientX - rect.left) / rect.width, 0, 0.999);
+  const ny = clamp(1 - (clientY - rect.top) / rect.height, 0, 0.999);
+  if (state.pickDirty) renderPick(computeCamera(rect.width / rect.height).vp);
+  const pixel = new Uint8Array(4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, pickFBO);
+  gl.readPixels(Math.floor(nx * PICK_W), Math.floor(ny * PICK_H), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  if (pixel[2] < 128) return;
+  const cx = (pixel[0]/255)*MASK_SIZE, cy = (pixel[1]/255)*MASK_SIZE;
+  maskCtx.save();
+  if (state.tool === 'foam') {
+    const g = maskCtx.createRadialGradient(cx, cy, 2, cx, cy, 28);
+    g.addColorStop(0, 'rgba(0,240,210,0.85)'); g.addColorStop(1, 'rgba(0,240,210,0)');
+    maskCtx.globalCompositeOperation = 'lighter'; maskCtx.fillStyle = g;
+    maskCtx.beginPath(); maskCtx.arc(cx, cy, 28, 0, Math.PI * 2); maskCtx.fill();
+  } else {
+    maskCtx.globalCompositeOperation = 'destination-out';
+    const gC = maskCtx.createRadialGradient(cx, cy, 4, cx, cy, 26);
+    gC.addColorStop(0, 'rgba(255,255,255,0.95)'); gC.addColorStop(1, 'rgba(255,255,255,0)');
+    maskCtx.fillStyle = gC; maskCtx.beginPath(); maskCtx.arc(cx, cy, 26, 0, Math.PI * 2); maskCtx.fill();
+    maskCtx.globalCompositeOperation = 'lighter';
+    const gW = maskCtx.createRadialGradient(cx, cy, 2, cx, cy, 24);
+    gW.addColorStop(0, 'rgba(0,0,140,0.5)'); gW.addColorStop(1, 'rgba(0,0,0,0)');
+    maskCtx.fillStyle = gW; maskCtx.beginPath(); maskCtx.arc(cx, cy, 24, 0, Math.PI * 2); maskCtx.fill();
+  }
+  maskCtx.restore();
+  state.maskDirty = true;
+}
+
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+canvas.addEventListener('pointerdown', (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  lastX = e.clientX; lastY = e.clientY;
+  if (state.mode === 'scrub' && e.button === 0) { dragMode = 'scrub'; scrubAt(e.clientX, e.clientY); }
+  else { dragMode = 'orbit'; state.autoSpin = false; document.getElementById('spinBtn').classList.remove('active'); }
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragMode) return;
+  if (dragMode === 'scrub') scrubAt(e.clientX, e.clientY);
+  else {
+    state.yaw -= (e.clientX - lastX) * 0.0085;
+    state.pitch = clamp(state.pitch + (e.clientY - lastY) * 0.0075, 0.03, 1.25);
+    lastX = e.clientX; lastY = e.clientY;
+    state.pickDirty = true;
+  }
+});
+canvas.addEventListener('pointerup', () => { dragMode = null; });
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); state.dist = clamp(state.dist + e.deltaY * 0.004, 2.2, 12.0); state.pickDirty = true; }, { passive: false });
+
+function syncSize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.floor(canvas.clientWidth * dpr)), h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; state.pickDirty = true; }
+}
+new ResizeObserver(syncSize).observe(canvas);
+
+loadVehicle(0);
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastT) * 0.001); lastT = now;
+  if (state.autoSpin && dragMode !== 'orbit') { state.yaw += dt * 0.34; state.pickDirty = true; }
+  if (state.maskDirty) uploadMask();
+  syncSize();
+
+  const w = canvas.width, h = canvas.height;
+  gl.viewport(0, 0, w, h);
+  gl.clearColor(0.085, 0.105, 0.145, 1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  const { eye, vp } = computeCamera(w / h);
+
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  gl.useProgram(floorProg);
+  gl.uniformMatrix4fv(gl.getUniformLocation(floorProg, 'uVP'), false, vp);
+  gl.uniform1f(gl.getUniformLocation(floorProg, 'uFootX'), state.footX);
+  gl.uniform1f(gl.getUniformLocation(floorProg, 'uFootZ'), state.footZ);
+  gl.bindVertexArray(floorVAO); gl.drawArrays(gl.TRIANGLES, 0, 6);
+  gl.depthMask(true);
+
+  gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
+  gl.useProgram(carProg);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, maskTex);
+  gl.uniform1i(gl.getUniformLocation(carProg, 'uMaskTex'), 0);
+  gl.uniform3fv(gl.getUniformLocation(carProg, 'uCamPos'), eye);
+  gl.uniform1f(gl.getUniformLocation(carProg, 'uWireframe'), state.wireframe ? 1.0 : 0.0);
+
+  const uMVP = gl.getUniformLocation(carProg, 'uMVP'), uModel = gl.getUniformLocation(carProg, 'uModel');
+  const uBase = gl.getUniformLocation(carProg, 'uBaseColor'), uEmis = gl.getUniformLocation(carProg, 'uEmissive');
+  const uMet = gl.getUniformLocation(carProg, 'uMetallic'), uRough = gl.getUniformLocation(carProg, 'uRoughness');
+  const uWash = gl.getUniformLocation(carProg, 'uWashable'), uDim = gl.getUniformLocation(carProg, 'uDimFactor');
+
+  for (const part of state.gpuParts) {
+    const mat = state.materials[part.material];
+    const f = state.partFilter;
+    if (f === 'only_glass' && part.material !== 'glass') continue;
+    if (f === 'only_paint' && mat.category !== 'paint' && mat.category !== 'roof') continue;
+    if (f === 'only_wheels' && mat.category !== 'wheel') continue;
+
+    let baseCol = [...mat.baseColor];
+    let emis = [...mat.emissive];
+    let dim = 1.0;
+    if (part.material === 'body_paint' && state.bodyOverride) baseCol = [...state.bodyOverride, 1.0];
+    if (part.material === 'secondary_paint' && state.secOverride) baseCol = [...state.secOverride, 1.0];
+    if (f === 'highlight_glass') {
+      if (part.material === 'glass') { baseCol = [0.16, 0.78, 0.88, 0.96]; emis = [0.08, 0.35, 0.45]; }
+      else dim = 0.25;
+    }
+
+    if (baseCol[3] < 0.99) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
+    else gl.disable(gl.BLEND);
+
+    gl.uniformMatrix4fv(uMVP, false, mat4Mul(vp, part.modelMat));
+    gl.uniformMatrix4fv(uModel, false, part.modelMat);
+    gl.uniform4fv(uBase, baseCol);
+    gl.uniform3fv(uEmis, emis);
+    gl.uniform1f(uMet, mat.metallic);
+    gl.uniform1f(uRough, mat.roughness);
+    gl.uniform1f(uWash, mat.washable ? 1.0 : 0.0);
+    gl.uniform1f(uDim, dim);
+    gl.bindVertexArray(part.vao);
+    if (state.wireframe) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, part.wireB); gl.drawElements(gl.LINES, part.wireCount, gl.UNSIGNED_INT, 0); }
+    else { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, part.idxB); gl.drawElements(gl.TRIANGLES, part.idxCount, gl.UNSIGNED_INT, 0); }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
